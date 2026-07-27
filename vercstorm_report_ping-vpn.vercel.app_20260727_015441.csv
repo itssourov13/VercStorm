@@ -1,0 +1,8 @@
+Severity,CVE,Title,Target,Description,Remediation,Module
+INFO,,Target Confirmed as Vercel-Hosted,https://ping-vpn.vercel.app/,Target is hosted on Vercel platform. Project: c6tbx-1785117283357-a00354776f26,Standard Vercel testing applies.,recon
+INFO,,Endpoint Discovery (22 found),https://ping-vpn.vercel.app/,Discovered 22 accessible endpoints,Audit discovered endpoints for sensitivity.,recon
+HIGH,,SSRF via _next/image Endpoint,https://ping-vpn.vercel.app/_next/image?url=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data%2F&w=256&q=75,_next/image endpoint allows fetching arbitrary URLs: http://169.254.169.254/latest/meta-data/,Restrict _next/image to allowed image domains only via next.config.js images.remotepatterns,vuln_scanner
+MEDIUM,,Next.js Original Stack Frame — Source Code Leak,https://ping-vpn.vercel.app/__nextjs_original-stack-frame,__nextjs_original-stack-frame endpoint reveals source code and file paths,Ensure NODE_ENV=production. This endpoint is dev-only.,vuln_scanner
+INFO,,Discovered 36 paths via fuzzing,https://ping-vpn.vercel.app,Directory fuzzing discovered 36 accessible paths,Review discovered endpoints for sensitive functionality. Ensure proper auth is enforced.,fuzzer
+CRITICAL,CVE-2025-29927,Exploit Success: middleware_bypass,https://ping-vpn.vercel.app/,Exploit technique 'middleware_bypass' succeeded against target,Apply patches and mitigations immediately.,exploit
+CRITICAL,,Exploit Success: ssrf,https://ping-vpn.vercel.app/,Exploit technique 'ssrf' succeeded against target,Apply patches and mitigations immediately.,exploit

